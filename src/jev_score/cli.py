@@ -1,4 +1,4 @@
-"""CLI: `jev-score drafts/<файл>.md`, `jev-score corpus`, `jev-score loo`.
+"""CLI: `jev-score drafts/<файл>.md`, `jev-score corpus`, `jev-score loo`, `jev-score voice <файл>`.
 
 Данные (тексты постов, метрики, кэш признаков) живут вне репо — в JEV_SCORE_HOME,
 по умолчанию ~/.local/share/jev-score: репозиторий публичный.
@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from jev_score import corpus, edits, model, report, rules, score
+from jev_score import corpus, edits, model, report, rules, score, voice
 from jev_score.jev import Jev, text_hash, usd
 from jev_score.text import extract_post, hook
 
@@ -103,6 +103,15 @@ def cmd_score(args: argparse.Namespace) -> None:
     print(report.render(v, checked, similar, fixes, cost))
 
 
+def cmd_voice(args: argparse.Namespace) -> None:
+    raw = sys.stdin.read() if str(args.draft) == "-" else args.draft.read_text(encoding="utf-8")
+    text = raw if args.raw else extract_post(raw)
+    findings = voice.check(text)
+    print(voice.render(findings))
+    if findings:
+        sys.exit(1)
+
+
 def suggest(text: str, v: score.Verdict, checked: list[rules.Rule],
             similar: list[tuple[corpus.Post, float]], tone_guide: Path) -> tuple[str | None, float | None]:
     guide = tone_guide.read_text(encoding="utf-8") if tone_guide.exists() else ""
@@ -132,12 +141,16 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--no-edits", action="store_true", help="без правок от Claude")
     s.add_argument("--tone-guide", type=Path, default=Path("tone-guide.md"))
     s.set_defaults(run=cmd_score)
+    v = sub.add_parser("voice", help="проверить черновик по правкам автора, без сети")
+    v.add_argument("draft", type=Path, help="файл черновика или - для stdin")
+    v.add_argument("--raw", action="store_true", help="весь файл — текст поста, секцию не искать")
+    v.set_defaults(run=cmd_voice)
     return p
 
 
 def main(argv: list[str] | None = None) -> None:
     argv = sys.argv[1:] if argv is None else argv
-    if argv and argv[0] not in {"corpus", "loo", "score", "-h", "--help"}:
+    if argv and argv[0] not in {"corpus", "loo", "score", "voice", "-h", "--help"}:
         argv = ["score", *argv]
     args = parser().parse_args(argv)
     if not getattr(args, "run", None):
