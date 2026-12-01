@@ -1,6 +1,22 @@
 # Voice Guidelines & AI Slop Detection
 
-> **Priority:** if `skills/linkedin-post-optimizer/style-profile.md` exists, it represents the user's measured voice and overrides everything below on conflict. The rules here are defaults for when no profile is calibrated yet.
+> **Priority:** `voice-corrections.md` > `style-profile.md` > this file. Both live next to `SKILL.md`, are personal and are git-ignored. `style-profile.md` is the user's measured voice; `voice-corrections.md` is every "I don't write like this" edit the user has made, quoted verbatim with a date. The rules here are defaults for when neither file exists.
+
+## Voice Corrections and Recent Posts
+
+A profile alone is not enough: it describes the voice in general, while the user keeps rejecting the same specific moves (a cinematic hook, a punchline ending, quotes, a slogan headline with a dash). When these files exist, do this on every post:
+
+1. Read `voice-corrections.md` in full before writing. A correction beats the profile when they disagree, and a newer correction beats an older one.
+2. Read 5–10 of the user's latest posts on the target platform from the corpus (`data/corpus/corpus.jsonl`: `platform`, `date`, `url`, `text`, `metrics`, `authorship`). Take the voice from posts marked `authorship: "stas"` (written before an agent drafted for the user) and the format and length from the latest published ones.
+3. Before handing the draft over, run the offline check and fix or justify each hit:
+
+   ```bash
+   uvx --from git+https://github.com/Smolevich/agent-skills jev-score voice --raw draft.txt
+   ```
+
+   It flags only what the user has already struck out (quotes, "we" instead of "I", slogan headlines and "not X, but Y" antitheses, dash density, more than one arrow per slide, a long hook, process openers, cheap CTAs, emoji mid-sentence, known stock phrases). A clean result does not mean the text is in voice: finish with the manual checklist at the end of `voice-corrections.md`.
+
+Building a corpus and corrections file for another author: export the author's own posts (no reposts) with date, URL and metrics, then collect their edits to drafts verbatim as `rule — quote — date`.
 
 ## AI Language Patterns to Remove
 
