@@ -10,7 +10,8 @@ from dataclasses import dataclass
 
 from typesafe_sdk import Noul, Score, TypeSafeClient
 
-MODEL = "jev-latest"
+# Версия закреплена: алиас jev-latest молча меняет модель.
+MODEL = "jev-1.14.0"
 PRICE_PER_MTOK_USD = 0.042
 SCHEMA_VERSION = "1"
 
@@ -78,8 +79,8 @@ def state(text: str, first_lines: str) -> dict:
 
 
 def text_hash(text: str) -> str:
-    """Отпечаток текста и версии вопросов: поменялось одно — признаки считаются заново."""
-    blob = json.dumps({"v": SCHEMA_VERSION, "text": text}, ensure_ascii=False)
+    """Отпечаток текста, версии вопросов и модели: поменялось что-то из них — признаки считаются заново."""
+    blob = json.dumps({"v": SCHEMA_VERSION, "model": MODEL, "text": text}, ensure_ascii=False)
     return hashlib.sha256(blob.encode()).hexdigest()[:16]
 
 
